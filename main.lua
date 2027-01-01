@@ -5,7 +5,7 @@ local api = require("api")
 local GuildChat = {
     name = "GuildChat",
     author = "Madpeter",
-    version = "1.0.0",
+    version = "1.0.1",
     desc = "Records guild chat to file for one selected guild"
 }
 
@@ -121,7 +121,8 @@ local function loadMessages()
     trimMessages()
 end
 
--- ChatBus listener: the CHAT_MESSAGE arguments
+-- ChatBus listener: the CHAT_MESSAGE arguments. ChatBus only sends guild chat, but versions before the
+-- channel filter send every channel, so the channel is still checked here.
 local function onChat(channelId, unit, isHostile, speakerName, message)
     if tonumber(channelId) ~= GUILD_CHANNEL or type(message) ~= "string" then return end
     -- checked per message, so leaving or changing guild stops recording straight away
@@ -147,7 +148,7 @@ local function startChat()
         log("WARNING: the ChatBus addon is not installed. No messages are recorded.")
         return
     end
-    local called, registered, reason = pcall(bus.Register, CHAT_BUS_KEY, onChat)
+    local called, registered, reason = pcall(bus.Register, CHAT_BUS_KEY, onChat, {GUILD_CHANNEL})
     if called and registered then
         chatBus = bus
     else
